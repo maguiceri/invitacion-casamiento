@@ -102,3 +102,4 @@ dialog{width:min(540px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:
 .link{background:none;padding:0;color:var(--vino);font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:inherit;display:inline-flex;align-items:center}
 #llegar{width:min(420px,calc(100% - 24px))}#llegar h2{font-size:34px}#lDir{margin:6px 0 14px;-webkit-user-select:text;user-select:text}#lApps{display:grid;gap:10px}#lPlan{margin-top:12px;text-align:center}#llegar .pie{margin-top:14px;gap:10px}#llegar .claro{font-size:17px}
 @media(max-width:700px) and (min-height:561px){#ficha .link{font-size:17px}}
+#finTexto a{color:var(--vino);font-weight:700;text-underline-offset:3px}

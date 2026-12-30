@@ -49,18 +49,35 @@ function verLugar(i) { if (cap === 'mapa') ESC.mapa.abrir(i); else { quiere = i;
 $('#pasos').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.pasoIr; i === 3 ? irA('confirmar') : verLugar(i); };
 const gmaps = l => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.busqueda), waze = l => 'https://waze.com/ul?navigate=yes&q=' + encodeURIComponent(l.busqueda);
 const utc = s => new Date(s).toISOString().replace(/[-:]|\.\d+/g, ''), agenda = l => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${l.nombre}: casamiento de ${NOMBRES}`, dates: `${utc(l.cuando)}/${utc(l.termina)}`, location: l.busqueda, details: l.nota });
-const enlaces = l => `<div class="fila"><button type="button" class="link" data-llegar="${LUG.indexOf(l)}">Cómo llegar</button><a href="${esc(agenda(l))}" target="_blank" rel="noopener">Agendar</a></div>`;
-/* Cómo llegar: en el celular se llama directo a la app, sin abrir otra página. Si se cancela, la invitación sigue ahí. */
+const enlaces = l => `<div class="fila"><button type="button" class="link" data-llegar="${LUG.indexOf(l)}">Cómo llegar</button><button type="button" class="link" data-agendar="${LUG.indexOf(l)}">Agendar</button></div>`;
+/* Salidas a otras apps: en el celular se llama directo a la app, sin abrir otra página. Si se cancela, la invitación sigue ahí. */
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(navigator.userAgent);
-function llegar(i) {
-  const l = LUG[i], q = encodeURIComponent(l.busqueda), app = (n, u) => `<a class="grande" href="${esc(u)}" data-app>${n}</a>`, web = (n, u, k) => `<a class="${k}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`, W_ = `waze://?q=${q}&navigate=yes`;
-  $('#lTit').textContent = `Cómo llegar ${AL[i]}`; $('#lDir').innerHTML = `<b>${esc(l.lugar)}</b><br>${esc(l.direccion)}`;
-  $('#lApps').innerHTML = IOS ? app('Google Maps', `comgooglemaps://?q=${q}`) + app('Waze', W_) + app('Mapas de Apple', `maps://?q=${q}`) : ANDROID ? app('Google Maps', `geo:0,0?q=${q}`) + app('Waze', W_) : web('Google Maps', gmaps(l), 'grande') + web('Waze', waze(l), 'grande');
-  $('#lPlan').innerHTML = `¿No se abrió la app? ${web('Ver el mapa en el navegador', gmaps(l), 'link')}`; $('#lPlan').hidden = true;
-  $('#lCopiar').textContent = 'Copiar dirección'; $('#lCopiar').onclick = async () => { try { await navigator.clipboard.writeText(`${l.lugar}, ${l.direccion}`); $('#lCopiar').textContent = 'Dirección copiada'; } catch { $('#lCopiar').textContent = 'Copiala a mano'; } };
-  $('#llegar').showModal();
+const app = (n, u, x = '') => `<a class="grande" href="${esc(u)}" data-app ${x}>${n}</a>`, web = (n, u, k = 'grande') => `<a class="${k}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`;
+function cuadro_(l, titulo, detalle, botones, plan, pide, copia) {
+  $('#lTit').textContent = titulo; $('#lDir').innerHTML = `<b>${esc(l.lugar)}</b><br>${esc(detalle)}`; $('#lApps').innerHTML = botones; $('#lPlan').innerHTML = plan; $('#lPlan').hidden = true;
+  const b = $('#lCopiar'); b.textContent = pide; b.onclick = async () => { try { await navigator.clipboard.writeText(copia); b.textContent = 'Copiado'; } catch { b.textContent = 'Copialo a mano'; } }; $('#llegar').showModal();
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-llegar]'); if (b) llegar(+b.dataset.llegar); else if (e.target.closest('[data-app]')) setTimeout(() => $('#lPlan').hidden = false, 900); });
+function llegar(i) {
+  const l = LUG[i], q = encodeURIComponent(l.busqueda), wz = `waze://?q=${q}&navigate=yes`;
+  cuadro_(l, `Cómo llegar ${AL[i]}`, l.direccion, IOS ? app('Google Maps', `comgooglemaps://?q=${q}`) + app('Waze', wz) + app('Mapas de Apple', `maps://?q=${q}`) : ANDROID ? app('Google Maps', `geo:0,0?q=${q}`) + app('Waze', wz) : web('Google Maps', gmaps(l)) + web('Waze', waze(l)),
+    `¿No se abrió la app? ${web('Ver el mapa en el navegador', gmaps(l), 'link')}`, 'Copiar dirección', `${l.lugar}, ${l.direccion}`);
+}
+let ics = ''; // evento para el calendario del teléfono o de la computadora
+function agendar(i) {
+  const l = LUG[i], x = v => String(v).replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n'), nombre = `invitacion-${l.nombre.normalize('NFD').replace(/[^a-z]/gi, '').toLowerCase()}.ics`, G = agenda(l);
+  URL.revokeObjectURL(ics); ics = URL.createObjectURL(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Invitacion//ES', 'BEGIN:VEVENT', `UID:${utc(l.cuando)}-${i}@invitacion`, `DTSTAMP:${utc(l.cuando)}`, `DTSTART:${utc(l.cuando)}`, `DTEND:${utc(l.termina)}`, `SUMMARY:${x(`${l.nombre}: casamiento de ${NOMBRES}`)}`, `LOCATION:${x(l.busqueda)}`, `DESCRIPTION:${x(l.nota)}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+  const baja = `download="${nombre}"`, safari = IOS && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent), fecha = `${dia(l.cuando)}, ${hora(l.cuando)}`;
+  cuadro_(l, `Agendar ${['el Civil', 'la Iglesia', 'el Salón'][i]}`, fecha, IOS ? app('Calendario del iPhone', ics, safari ? '' : baja) : ANDROID ? app('Google Calendar', `intent://${G.slice(8)}#Intent;scheme=https;package=com.google.android.calendar;S.browser_fallback_url=${encodeURIComponent(location.href)};end`) + app('Otro calendario', ics, baja) : web('Google Calendar', G) + app('Otro calendario', ics, baja),
+    `¿No se abrió? ${web('Agendar en el navegador', G, 'link')}`, 'Copiar fecha', `${l.nombre}: ${fecha}. ${l.lugar}, ${l.direccion}`);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-llegar],[data-agendar]'); if (b) return b.dataset.llegar ? llegar(+b.dataset.llegar) : agendar(+b.dataset.agendar);
+  const a = e.target.closest('a[href]'); if (!a) return; marcar(true); if ('app' in a.dataset) setTimeout(() => $('#lPlan').hidden = false, 900);
+});
+/* Si el teléfono descarta la página mientras se usa otra app, al volver se retoma en el mismo lugar */
+function marcar(si) { try { si ? sessionStorage.setItem('volver', JSON.stringify({ ...estado(), hora: Date.now() })) : sessionStorage.removeItem('volver'); } catch { } }
+function volver() { try { const d = JSON.parse(sessionStorage.getItem('volver')); marcar(false); return d && Date.now() - d.hora < 36e5 ? d : null; } catch { return null; } }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) marcar(false); });
 $('#lVolver').onclick = () => $('#llegar').close(); $('#llegar').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 function irA(k) { if (destino) return; $('#datos').close(); if (calma.matches) return entrar(k); destino = k; reloj0 = t; $('#escena').classList.add('tapado'); }
 function entrar(k) {
@@ -133,7 +150,7 @@ const ESC = {
     dibuja() { fondo('jardin', jardin); guirnaldas(c, W, H, 1, t); luciernagas(1); fotoDeLosTres(); const an = W >= 900, s = H * .56 / 160; if (pasoF === 2 && !an) { const k = $('#espejo'), q = k.getContext('2d'); q.clearRect(0, 0, 220, 340); figura(q, invitado, { x: 110, y: 330, s: 1.95, t, estilo: 'invitado', manoF: [17, -98], manoA: [-17, -88], ramo: true }); } if (an && pasoF === 2) figura(c, invitado, { x: (W - 560) / 2, y: H * .86, s, t, estilo: 'invitado', manoF: [17, -98], manoA: [-17, -88], ramo: true }); },
   },
   final: {
-    entra() { const n = $('#nombre').value.trim().split(' ')[0]; $('#finTitulo').textContent = confirmo === 'no' ? `Te vamos a extrañar${n ? ', ' + n : ''}` : `Nos vemos ahí${n ? ', ' + n : ''}`; $('#finTexto').textContent = 'Tu respuesta nos llega cuando tocás “Enviar” en WhatsApp. Si no se abrió, volvé a confirmar.'; $('#cierre [data-ir]').textContent = confirmo ? 'Volver a confirmar' : 'Confirmar asistencia'; soltar(W / 2, -10, 60, { ancho: W, v: 40, max: 8 }); },
+    entra() { const n = $('#nombre').value.trim().split(' ')[0]; $('#finTitulo').textContent = confirmo === 'no' ? `Te vamos a extrañar${n ? ', ' + n : ''}` : `Nos vemos ahí${n ? ', ' + n : ''}`;  $('#cierre [data-ir]').textContent = confirmo ? 'Volver a confirmar' : 'Confirmar asistencia'; soltar(W / 2, -10, 60, { ancho: W, v: 40, max: 8 }); },
     toca(x, y, m) { soltar(x, y, m ? 1 : 14, { v: 160, a: -Math.PI / 2 }); if (!m) sfx([79, 84]); },
     dibuja(dt) { fondo('jardin', jardin); guirnaldas(c, W, H, 1, t); luciernagas(1); const an = W >= 900, x = an ? W * .66 : W / 2, y = H * (an ? .74 : .5), s = Math.min(H * (an ? .42 : .3), W * .55) / 160; vals(c, NOV, x - (confirmo === 'no' ? 0 : 24 * s), y, s, t); if (BODA.perro) perrito(c, BODA.perro, { x: x - (confirmo === 'no' ? 58 : 80) * s, y: y + 7 * s, s: s * 1.05, t, gorro: confirmo !== 'no' }); if (confirmo !== 'no') figura(c, invitado, { x: x + 62 * s, y: y + 8 * s, s: s * .96, dir: -1, t, estilo: 'invitado', manoF: [24, -122 + Math.sin(t * 2.4) * 8], manoA: [-20, -92], ramo: true }); if (Math.random() < dt * 1.5) soltar(Math.random() * W, -10, 1, { v: 10, g: 24, max: 10 }); },
   },
@@ -182,7 +199,8 @@ function ver(n, sin) { pasoF = n; const tot = va() ? 3 : 1; $$('[data-paso]').fo
 function falla() { if (!val('nombre')) return ['Escribí tu nombre para que sepamos quién confirma.', 'nombre']; if (va() && !LUG.some((_, i) => $('#va' + i).checked)) return ['Elegí al menos un lugar, o marcá “No puedo ir”.', 'va0']; }
 function validar() {
   const s = va(), l = [`Hola, soy ${val('nombre')}.`, s ? `¡Voy al casamiento de ${NOMBRES}!` : `No voy a poder ir al casamiento de ${NOMBRES}.`]; if (s) { l.push(`Voy a: ${LUG.filter((_, i) => $('#va' + i).checked).map(x => x.nombre).join(', ')}`, `Somos: ${val('cantidad')}`, `Comida: ${val('comida')}`); if (val('cancion')) l.push(`Canción: ${val('cancion')}`); if (val('mensaje')) l.push(`Mensaje: ${val('mensaje')}`); }
-  $('#enviar').href = `https://wa.me/${BODA.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(l.join('\n'))}`;
+  const n = BODA.whatsapp.replace(/\D/g, ''), m = encodeURIComponent(l.join('\n')), u = `https://wa.me/${n}?text=${m}`, b = $('#enviar'); $('#finWeb').href = u;
+  if (IOS || ANDROID) { b.href = `whatsapp://send?${n ? `phone=${n}&` : ''}text=${m}`; b.removeAttribute('target'); } else b.href = u;
 }
 const revisar = () => { const f = falla(); if (f) { if (pasoF) ver(0, true); $('#error').textContent = f[0]; $('#' + f[1]).focus(); } $('#nombre').setAttribute('aria-invalid', !val('nombre')); return !f; };
 $('#formulario').oninput = () => { validar(); $('#error').textContent = ''; }; $('#formulario').onchange = e => { if (e.target.name === 'viene') ver(0, true); };
@@ -216,8 +234,11 @@ let velo = 0;
 /* Si la página se actualiza mientras alguien la usa, no pierde nada */
 const CAMPOS = ['nombre', 'cantidad', 'comida', 'cancion', 'mensaje'];
 function arrancar(d) {
+  d = d || volver();
   if (d?.ver === 3) { Object.assign(invitado, d.inv); d.vistos.forEach((h, i) => { vistos[i] = h; pinta[i] = h ? 1 : 0; }); pos = d.pos; confirmo = d.confirmo; CAMPOS.forEach(i => { if (d.f[i] != null) $('#' + i).value = d.f[i]; }); d.va.forEach((v, i) => $('#va' + i).checked = v); if (d.no) $('#novoy').checked = true; }
-  armador(); validar(); entrar(d?.ver === 3 ? d.cap : 'sobre'); if (d?.ver === 3 && d.cap === 'confirmar') ver(va() ? d.pasoF : 0, true); requestAnimationFrame(cuadro);
+  armador(); validar(); entrar(d?.ver === 3 ? d.cap : 'sobre'); if (d?.ver === 3 && d.cap === 'confirmar') ver(va() ? d.pasoF : 0, true); if (d?.ver === 3 && d.cap === 'mapa' && d.sel != null) ESC.mapa.abrir(d.sel); requestAnimationFrame(cuadro);
 }
-const caliente = window.claude?.hot; caliente?.snapshot?.(() => ({ ver: 3, cap, vistos, pos, confirmo, pasoF, inv: { ...invitado }, f: Object.fromEntries(CAMPOS.map(i => [i, $('#' + i).value])), va: LUG.map((_, i) => $('#va' + i).checked), no: $('#novoy').checked }));
+const estado = () => ({ ver: 3, cap, sel: cap === 'mapa' ? E.sel : null, vistos, pos, confirmo, pasoF, inv: { ...invitado }, f: Object.fromEntries(CAMPOS.map(i => [i, $('#' + i).value])), va: LUG.map((_, i) => $('#va' + i).checked), no: $('#novoy').checked });
+const caliente = window.claude?.hot; caliente?.snapshot?.(estado);
+
 if (caliente?.ready) caliente.ready(arrancar); else arrancar(caliente?.data);
