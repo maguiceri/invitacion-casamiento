@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Nuestra boda, la historia jugable</title>
+<meta name="claude:search" content="Invitación de casamiento interactiva en forma de cuento jugable. El invitado hace caminar a los novios hasta que se encuentran, maneja un tándem, une estrellas, recorre un mapa ilustrado, arma su personaje y confirma asistencia por WhatsApp. Ilustración animada de colores vivos, con música.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2c1140">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main id="escena">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+
+  <header>
+    <button id="abrirDatos" class="chico">Datos e índice</button>
+    <span id="ejemplo" hidden>Datos de ejemplo</span>
+    <button id="musica" class="chico" aria-pressed="false">Música: no</button>
+  </header>
+
+  <p id="relato" aria-live="polite"></p>
+
+  <section data-cap="0" class="portada">
+    <p class="bajada">Nos casamos</p>
+    <h1><span id="nomA"></span><i>&amp;</i><span id="nomB"></span></h1>
+    <div class="abajo">
+      <button id="empezar" class="grande">Empezar la historia</button>
+      <button id="directo" class="enlace">Ir directo a los datos</button>
+    </div>
+  </section>
+
+  <section data-cap="1"><div class="abajo"><button class="grande accion">Mantené apretado para caminar</button></div></section>
+
+  <section data-cap="2">
+    <div id="foto" hidden><div id="fotoImg"></div><b></b><p></p></div>
+    <div class="abajo"><button class="grande accion">Tocá para saltar</button></div>
+  </section>
+
+  <section data-cap="3">
+    <div class="abajo"><button class="enlace accion" id="unir">Unir la próxima estrella</button>
+      <div id="pregunta" hidden><h2></h2><div class="fila"><button id="si" class="grande">¡Sí!</button><button id="no" class="grande claro">Lo pienso</button></div></div>
+    </div>
+  </section>
+
+  <section data-cap="4" class="fecha">
+    <div class="centro"><p>¡Nos casamos!</p><h2><span id="fDia"></span><b id="fNum"></b><span id="fMes"></span></h2><p id="fHora"></p>
+      <div id="cuenta" role="timer"></div></div>
+    <div class="abajo"><a id="agendar" class="grande claro" target="_blank" rel="noopener">Agendar en Google Calendar</a><button class="grande" data-ir="5">Ver el mapa</button></div>
+  </section>
+
+  <section data-cap="5" class="mapa">
+    <svg id="mapaSvg" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+    <div id="zoom"><button aria-label="Acercar el mapa">+</button><button aria-label="Alejar el mapa">−</button></div>
+    <div class="tarjeta"><div id="solapas" role="group" aria-label="Lugares"></div>
+      <div id="ficha" aria-live="polite"></div>
+      <button class="grande" data-ir="6">Armar mi personaje y confirmar</button></div>
+  </section>
+
+  <section data-cap="6" class="vestidor">
+    <form id="formulario" novalidate>
+      <h2>¿Quién viene a la fiesta?</h2>
+      <p id="dress"></p>
+      <div id="armador"></div>
+      <p id="aviso" role="status"></p>
+      <label for="nombre">Tu nombre y apellido</label>
+      <input id="nombre" name="nombre" autocomplete="name" aria-describedby="error">
+      <p id="error" role="alert"></p>
+      <fieldset><legend>¿Venís?</legend><div class="fila">
+        <label class="opcion"><input type="radio" id="voy" name="viene" value="si" checked><span>Sí, voy</span></label>
+        <label class="opcion"><input type="radio" id="novoy" name="viene" value="no"><span>No puedo ir</span></label></div></fieldset>
+      <div id="soloSi">
+        <label for="cantidad">¿Cuántas personas son, contándote?</label>
+        <select id="cantidad"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <label for="comida">¿Qué comen?</label>
+        <select id="comida"><option>De todo</option><option>Vegetariano</option><option>Vegano</option><option>Sin TACC</option><option>Otra restricción (la cuento abajo)</option></select>
+        <label for="cancion">Una canción que te saque a bailar</label>
+        <input id="cancion" autocomplete="off">
+      </div>
+      <label for="mensaje">Un mensaje para los novios</label>
+      <textarea id="mensaje" rows="2"></textarea>
+      <a id="enviar" class="grande" target="_blank" rel="noopener" href="https://wa.me/">Confirmar por WhatsApp</a>
+      <p class="nota" id="limite"></p>
+      <button type="button" class="enlace" data-ir="7">Pasar a la fiesta sin confirmar</button>
+    </form>
+  </section>
+
+  <section data-cap="7" class="fiesta">
+    <div class="tarjeta"><h2 id="finTitulo"></h2><p id="finTexto"></p>
+      <p id="regalo"></p><div class="fila"><b id="alias"></b><button id="copiar" class="chico oscuro">Copiar alias</button></div>
+      <div class="fila"><button class="grande" data-ir="6">Confirmar asistencia</button><button class="grande claro" data-ir="0">Jugar de nuevo</button></div></div>
+  </section>
+
+  <button id="seguir" class="grande" hidden>Seguir</button>
+</main>
+
+<dialog id="datos" aria-labelledby="dTit">
+  <div class="cab"><h2 id="dTit"></h2><button class="chico oscuro" id="cerrarDatos">Cerrar</button></div>
+  <p id="dFecha"></p><div id="dLugares"></div><p id="dRopa"></p>
+  <button class="grande" data-ir="6">Confirmar asistencia</button>
+  <h3>Ir a un capítulo</h3><div id="indice"></div>
+</dialog>
+<noscript><p style="padding:2rem">Para ver la invitación hace falta activar JavaScript en el navegador.</p></noscript>
+<script src="datos.js"></script><script src="dibujos.js"></script><script src="juego.js"></script>
+</body>
+</html>

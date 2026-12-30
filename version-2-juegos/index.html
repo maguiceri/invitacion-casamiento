@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Nuestra boda, civil, iglesia y salón</title>
+<meta name="claude:search" content="Invitación de casamiento interactiva. El invitado abre un sobre con sello de lacre, acompaña a los novios por un mapa que se pinta de acuarela y entra al civil, la iglesia y el salón. En cada lugar hay un juego breve y después los datos con cómo llegar. Al final confirma asistencia por WhatsApp. Ilustración floral delicada, con música.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#560c20">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=EB+Garamond:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main id="escena">
+  <canvas id="lienzo" aria-hidden="true"></canvas>
+
+  <header>
+    <button id="abrirDatos" class="chico">Ver datos</button>
+    <nav id="pasos" aria-label="Recorrido"></nav>
+    <button id="musica" class="chico" aria-pressed="false">Música: no</button>
+  </header>
+  <span id="ejemplo" hidden>Datos de ejemplo</span>
+
+  <div id="guia" hidden><h2 id="gTit"></h2><p id="gTxt" aria-live="polite"></p><div id="gProg" aria-hidden="true"></div></div>
+
+  <section data-cap="sobre">
+    <button id="lacre" aria-label="Abrir el sobre de la invitación"></button>
+    <p id="pista" class="pildora">Tocá el sello para abrir</p>
+  </section>
+
+  <section data-cap="mapa"><div class="abajo"><button id="caminar" class="grande"></button></div></section>
+
+  <section data-cap="civil">
+    <div class="abajo" id="cosas" role="group" aria-label="Cosas para encontrar"></div>
+    <form id="firma" class="hoja" hidden><h2>Acta de matrimonio</h2><p>Firmá como testigo con el dedo o el mouse.</p>
+      <div class="pad"><canvas id="pad" aria-label="Espacio para firmar"></canvas><span></span></div>
+      <label for="firmaTxt">¿Preferís escribirla?</label><input id="firmaTxt" maxlength="28" autocomplete="name" placeholder="Tu nombre">
+      <p id="errFirma" role="alert"></p>
+      <div class="fila"><button type="button" id="borrar" class="grande claro">Borrar</button><button class="grande">Firmar el acta</button></div></form>
+  </section>
+  <section data-cap="iglesia"></section>
+  <section data-cap="salon"></section>
+
+  <section data-cap="confirmar">
+    <form id="formulario" class="hoja" novalidate>
+      <p id="fPaso"></p><div id="fBarra"><i></i></div>
+      <div data-paso="0"><h2 tabindex="-1">¿Nos acompañás?</h2>
+        <label for="nombre">Tu nombre y apellido</label><input id="nombre" autocomplete="name" aria-describedby="error">
+        <fieldset><legend>Tu respuesta</legend><div class="fila junta">
+          <label class="opcion"><input type="radio" id="voy" name="viene" checked><span>Sí, voy</span></label>
+          <label class="opcion"><input type="radio" id="novoy" name="viene"><span>No puedo ir</span></label></div></fieldset>
+        <fieldset id="cuales"><legend>¿A qué venís?</legend><div class="fila junta"></div></fieldset></div>
+      <div data-paso="1" hidden><h2 tabindex="-1">Para recibirte bien</h2>
+        <label for="cantidad">¿Cuántas personas son, contándote?</label><select id="cantidad"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        <label for="comida">¿Qué comen?</label><select id="comida"><option>De todo</option><option>Vegetariano</option><option>Vegano</option><option>Sin TACC</option><option>Otra restricción (la cuento en el mensaje)</option></select>
+        <label for="cancion">Una canción que te saque a bailar</label><input id="cancion" autocomplete="off">
+        <label for="mensaje">Un mensaje para los novios</label><textarea id="mensaje" rows="2"></textarea></div>
+      <div data-paso="2" hidden><div class="espejo"><canvas id="espejo" width="220" height="340" aria-hidden="true"></canvas><div><h2 tabindex="-1">¿Qué te vas a poner?</h2><p id="dress"></p></div></div><div id="armador"></div><p id="aviso" role="status"></p></div>
+      <p id="error" role="alert"></p>
+      <div class="fila pie"><button type="button" id="atras" class="grande claro">Atrás</button><button id="siguiente" class="grande">Siguiente</button><a id="enviar" class="grande" target="_blank" rel="noopener" href="https://wa.me/" hidden>Confirmar por WhatsApp</a></div>
+      <p class="nota" id="limite"></p>
+    </form>
+  </section>
+
+  <section data-cap="final">
+    <div class="hoja" id="cierre"><h2 id="finTitulo"></h2><p id="finTexto"></p>
+      <div id="tuFirma" hidden><canvas width="600" height="150" aria-hidden="true"></canvas><p>Tu firma quedó en el acta.</p></div>
+      <p id="regalo"></p><div class="fila"><b id="alias"></b><button id="copiar" class="chico oscuro">Copiar alias</button></div>
+      <div class="fila pie"><button class="grande" data-ir="confirmar">Confirmar asistencia</button><button class="grande claro" data-datos>Ver los datos</button></div></div>
+  </section>
+
+  <article id="ficha" class="hoja" hidden></article>
+</main>
+
+<dialog id="datos" aria-labelledby="dTit">
+  <div class="cab"><h2 id="dTit" class="nombres"></h2><button class="chico oscuro" id="cerrarDatos">Cerrar</button></div>
+  <p id="dFrase"></p><div id="dLugares"></div><p id="dRopa"></p>
+  <button class="grande" data-ir="confirmar">Confirmar asistencia</button>
+</dialog>
+<noscript><p style="padding:2rem;color:#fff">Para ver la invitación hace falta activar JavaScript en el navegador.</p></noscript>
+<script src="datos.js"></script><script src="dibujos.js"></script><script src="sobre.js"></script><script src="juego.js"></script>
+</body>
+</html>

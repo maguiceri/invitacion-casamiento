@@ -1,0 +1,83 @@
+:root{--tinta:#3a1a2a;--vino:#6e1029;--hondo:#4a0a1c;--rosa:#f4cdd0;--oro:#b98d43;--papel:#ffffff;--titulo:"Cormorant Garamond",Georgia,serif;--letra:"Pinyon Script","Snell Roundhand",cursive}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#f4eeec;color:var(--tinta);font:500 19px/1.42 "EB Garamond",Georgia,serif;overflow:hidden}
+h1,h2{font-family:var(--titulo);font-weight:600;line-height:1.12;margin:0;text-wrap:balance}h2{font-size:28px}p{margin:0}
+.nombres{font-family:var(--letra);font-weight:400}
+#escena{position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#lienzo{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+section{position:absolute;inset:0;pointer-events:none;display:none}section.activa{display:block}
+section :is(button,a,.hoja){pointer-events:auto}
+#escena>*{transition:opacity .4s}#escena.tapado>:not(header){opacity:0}
+
+button,.grande{font:600 19px/1.2 "EB Garamond",Georgia,serif;border:0;cursor:pointer;color:inherit;text-decoration:none;touch-action:manipulation}
+.grande{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:54px;padding:12px 28px;border-radius:99px;background:var(--vino);color:#fff;box-shadow:0 8px 22px rgba(79,18,41,.32);transition:transform .2s,background .2s}
+.grande:hover{background:#861c3a}.grande:active{transform:scale(.97)}
+.claro{background:#fff;color:var(--vino);box-shadow:inset 0 0 0 1.5px #cfa0ac}.claro:hover{background:#fdeff0}
+.chico{min-height:44px;padding:8px 16px;border-radius:99px;background:var(--papel);font-size:17px;box-shadow:0 3px 12px rgba(79,18,41,.16)}
+.oscuro{background:var(--vino);color:#fff}
+.enlace{background:none;min-height:44px;padding:6px 12px;color:var(--vino);text-decoration:underline;text-underline-offset:4px;font-size:18px}
+:focus-visible{outline:3px solid var(--vino);outline-offset:3px;box-shadow:0 0 0 3px #fff}h2:focus{outline:0;box-shadow:none}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.nota{font-size:17px}
+
+header{position:absolute;z-index:6;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}header>*{pointer-events:auto}
+#pasos{display:flex;background:var(--papel);border-radius:99px;padding:4px;box-shadow:0 3px 12px rgba(79,18,41,.16)}
+#pasos button{min-height:42px;padding:6px 15px;border-radius:99px;background:none;font-size:17px;color:#6f4450;white-space:nowrap}
+#pasos button[data-estado=listo]{color:var(--tinta)}#pasos button[data-estado=listo]::before{content:"✓ ";color:#4c7148}
+#pasos button[aria-current]{background:var(--vino);color:#fff}#pasos button[aria-current]::before{color:#fff}
+#ejemplo{position:absolute;z-index:6;right:12px;bottom:8px;font-size:15px;font-weight:600;background:rgba(255,250,247,.9);padding:2px 10px;border-radius:99px;pointer-events:none}
+
+#guia{position:absolute;z-index:3;top:72px;left:50%;translate:-50% 0;width:min(560px,calc(100% - 24px));background:rgba(255,250,247,.93);border-radius:22px;padding:14px 20px 15px;text-align:center;box-shadow:0 8px 26px rgba(79,18,41,.16);animation:baja .6s both;pointer-events:none}
+#guia h2{font-size:clamp(21px,3.4vw,27px)}#guia p{margin-top:4px;font-size:18px;line-height:1.4}
+#gProg{display:flex;justify-content:center;gap:7px;margin-top:9px}#gProg:empty{display:none}#gProg i{width:9px;height:9px;border-radius:50%;background:#e6c9cb;transition:.3s}#gProg i.si{background:var(--vino);transform:scale(1.2)}
+@keyframes baja{from{opacity:0;transform:translateY(-14px)}}@keyframes sube{from{opacity:0;transform:translateY(40px)}}
+.abajo{position:absolute;inset:auto 14px max(30px,4vh);display:flex;flex-direction:column;align-items:center;gap:8px}
+.pildora{position:absolute;left:50%;translate:-50% 0;background:var(--papel);padding:10px 22px;border-radius:99px;font-weight:700;text-align:center;width:max-content;max-width:calc(100% - 32px)}
+
+/* Sobre: se dibuja en el lienzo (sobre.js); acá solo el botón y la ayuda */
+#lacre{position:absolute;padding:0;background:none;border-radius:50%;-webkit-tap-highlight-color:transparent}
+#pista{animation:baja .8s 1.1s both}#dFrase{margin-top:4px}
+
+/* Paneles */
+.hoja{position:absolute;z-index:4;left:50%;translate:-50% 0;bottom:max(16px,2.4vh);width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 150px);overflow:auto;background:var(--papel);border-radius:26px;padding:22px 22px 20px;box-shadow:0 18px 50px rgba(50,12,30,.34);animation:sube .7s cubic-bezier(.2,.9,.3,1) both}
+#ficha .cuando{font:600 23px/1.2 var(--titulo);color:var(--vino);margin:6px 0 10px}#ficha .fila{gap:4px 20px;margin:6px 0 14px}#ficha a:not(.grande),#dLugares a{color:var(--vino);font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+#ficha .grande{width:100%}#ficha .enlace{display:block;margin:6px auto 0}
+#cosas{flex-flow:row;justify-content:center;gap:8px}#cosas button{flex:0 1 128px;min-height:82px;padding:8px 4px;border-radius:18px;background:var(--papel);font-size:16px;display:grid;justify-items:center;gap:2px;box-shadow:0 6px 18px rgba(50,12,30,.24)}
+#cosas canvas{width:42px;height:42px;opacity:.9}#cosas button.si{background:#e3ecd9}#cosas button.si span::before{content:"✓ ";color:#3f6a3b}
+.pad{position:relative;height:150px;margin:12px 0;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1.5px #dcb8bf}.pad canvas{width:100%;height:100%;touch-action:none;cursor:crosshair}.pad span{position:absolute;inset:auto 22px 34px;border-bottom:1.5px solid #cfa0ac;pointer-events:none}
+.hoja label,legend{display:block;font-weight:700;margin:14px 0 6px;padding:0}
+.hoja input:not([type=radio],[type=checkbox]),select,textarea{width:100%;min-height:50px;font:500 19px/1.4 "EB Garamond",Georgia,serif;color:inherit;background:#fff;border:1.5px solid #c492a0;border-radius:14px;padding:10px 14px;-webkit-user-select:text;user-select:text}
+fieldset{border:0;margin:14px 0 0;padding:0}.espejo{display:flex;gap:14px;align-items:center}#espejo{flex:none;width:98px;height:151px;border-radius:18px;background:linear-gradient(#f3e3e3,#ffffff)}.junta{flex-wrap:nowrap;gap:8px}.opcion{flex:1;margin:0!important;position:relative}.opcion input{position:absolute;inset:0;opacity:0}
+.opcion span{display:grid;place-items:center;min-height:50px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #c492a0;cursor:pointer;background:#fff}.opcion input:checked+span{background:var(--vino);color:#fff;box-shadow:none}.opcion input:checked+span::before{content:none}.opcion input:focus-visible+span{outline:3px solid var(--vino);outline-offset:3px}
+#error,#errFirma,#aviso{color:#a01238;font-weight:700}#error:not(:empty),#errFirma:not(:empty){margin-top:10px}#aviso{min-height:26px;margin-top:8px}
+.pie{margin-top:18px;flex-wrap:nowrap}.pie .grande{flex:1;padding:10px 14px}#firma .fila .grande{flex:1;padding-inline:12px}#firma .fila{margin-top:14px;flex-wrap:nowrap}#formulario .nota{text-align:center;margin-top:12px}
+#fPaso{font-size:17px;font-weight:700;color:#6f4450}#fBarra{height:5px;border-radius:9px;background:#f0dadb;margin:6px 0 14px}#fBarra i{display:block;height:100%;border-radius:9px;background:var(--vino);transition:width .4s}
+#armador{display:grid;gap:9px;margin-top:12px}.grupo{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:6px}.grupo>b{font-size:17px}.ops{display:flex;flex-wrap:wrap;gap:4px}
+.ops button{min-width:44px;min-height:44px;border-radius:14px;background:#f8e6e6;font-size:17px;padding:6px 11px}.ops .col{padding:0;width:44px;border-radius:50%;background:var(--c);border:1.5px solid #cfa0ac}
+.ops button[aria-pressed=true]{background:var(--vino);color:#fff}.ops .col[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 3px var(--papel),0 0 0 5px var(--vino)}
+#cierre p{margin-top:6px}#tuFirma{display:flex;align-items:center;gap:12px}#tuFirma canvas{width:150px}#alias{font-size:18px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#cierre>.fila{margin-top:8px}#cierre>.pie{margin-top:14px}
+
+dialog{width:min(540px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:0;border-radius:26px;padding:22px;color:var(--tinta);background:var(--papel);text-align:left}dialog::backdrop{background:rgba(60,14,34,.66)}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:12px}.cab h2{font-size:42px;color:var(--vino)}.cab button{flex:none}
+#dLugares{display:grid;gap:14px;margin:12px 0}#dLugares>div{border-top:1px solid #ecd2d3;padding-top:12px}#dLugares b{font:600 26px var(--titulo);display:block}#dLugares p{font-size:18px}#dLugares .fila{gap:0 20px}#dRopa{margin-bottom:16px}dialog .grande{width:100%}
+
+@media(min-width:900px){#espejo{display:none}}
+@media(max-width:700px){#ejemplo{right:auto;left:50%;translate:-50% 0;bottom:auto;top:23px}header{flex-wrap:wrap}#pasos{order:3;width:100%}#pasos button{flex:1 1 auto;padding:6px 4px;font-size:16px}#guia{top:122px;padding:11px 16px 12px}.sinpasos #guia{top:70px}}
+@media(min-width:900px){[data-cap=confirmar] .hoja{left:auto;right:4vw;translate:none;bottom:auto;top:84px;max-height:calc(100dvh - 104px);padding:28px}#ficha,#cierre{left:4vw;translate:none;bottom:5vh}#ejemplo{font-size:16px}}
+@media(max-height:560px){#guia{top:62px;padding:7px 18px 8px}#guia h2{font-size:18px}#guia p{font-size:17px;margin:0}#gProg{margin-top:5px}.abajo{bottom:12px}#cosas button{min-height:58px}#cosas canvas{width:26px;height:26px}.hoja{max-height:calc(100dvh - 74px)}.pad{height:96px}}
+@media(max-height:560px) and (min-width:600px){header{flex-wrap:nowrap}#pasos{order:0;width:auto}.hoja{left:auto!important;right:14px;bottom:12px;top:auto!important;translate:none;width:min(420px,52vw)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* Títulos en caligrafía: solo los cortos, para que se lean bien */
+.hoja h2{font-family:var(--letra);font-weight:400;font-size:clamp(36px,9.6vw,44px);line-height:1.02;color:var(--vino)}
+#guia h2{font-style:italic;font-size:clamp(24px,3.6vw,31px);line-height:1.05;color:var(--vino)}
+#guia,.hoja{box-shadow:0 12px 40px rgba(74,10,28,.2),inset 0 0 0 1px #fff,inset 0 0 0 2px #ead3d6}
+
+.espejo h2{font-size:34px}
+@media(max-width:700px){#pasos button{font-size:16px}.chico{padding-inline:13px}#ejemplo{font-size:14px;padding-inline:8px}}
+@media(max-height:560px){.hoja h2{font-size:32px}#guia h2{font-size:22px}}
+*{font-variant-numeric:lining-nums!important}
+/* Los botones del formulario quedan siempre a la vista */
+#formulario .pie{position:sticky;bottom:-20px;margin:12px -22px 0;padding:12px 22px 14px;background:linear-gradient(rgba(255,255,255,0),#fff 14px);z-index:2}
+#formulario #aviso{min-height:0;scroll-margin-bottom:110px}
