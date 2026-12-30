@@ -98,3 +98,7 @@ dialog{width:min(540px,calc(100% - 24px));max-height:90dvh;overflow:auto;border:
 @media(max-width:700px) and (min-height:561px){#ficha{padding:12px 18px 14px;border-radius:22px;bottom:12px}#ficha h2{font-size:31px;line-height:1.1;margin:0}#ficha .historia{display:none}#ficha .cuando{font-size:20px;margin:1px 0 4px}#ficha p{font-size:17px;line-height:1.24;margin:0 0 4px}#ficha .fila{gap:0 22px;margin:0 0 4px}#ficha a:not(.grande){font-size:17px}#ficha .grande{min-height:48px;padding-block:9px}#ficha .cerrar{top:4px;right:6px}
 #cierre{padding:14px 18px;border-radius:22px;bottom:12px}#cierre h2{font-size:32px;margin:0}#cierre p{font-size:17px;line-height:1.24;margin-block:4px}#cierre .fila{margin-top:8px}#cierre .grande{min-height:48px;padding:8px 10px}}
 @media(max-width:700px) and (max-height:760px) and (min-height:561px){#caminar{position:absolute;left:auto;right:-4px;bottom:-18px;translate:none;margin:0}}
+/* Cómo llegar */
+.link{background:none;padding:0;color:var(--vino);font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-size:inherit;display:inline-flex;align-items:center}
+#llegar{width:min(420px,calc(100% - 24px))}#llegar h2{font-size:34px}#lDir{margin:6px 0 14px;-webkit-user-select:text;user-select:text}#lApps{display:grid;gap:10px}#lPlan{margin-top:12px;text-align:center}#llegar .pie{margin-top:14px;gap:10px}#llegar .claro{font-size:17px}
+@media(max-width:700px) and (min-height:561px){#ficha .link{font-size:17px}}

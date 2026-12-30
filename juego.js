@@ -49,7 +49,19 @@ function verLugar(i) { if (cap === 'mapa') ESC.mapa.abrir(i); else { quiere = i;
 $('#pasos').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.pasoIr; i === 3 ? irA('confirmar') : verLugar(i); };
 const gmaps = l => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.busqueda), waze = l => 'https://waze.com/ul?navigate=yes&q=' + encodeURIComponent(l.busqueda);
 const utc = s => new Date(s).toISOString().replace(/[-:]|\.\d+/g, ''), agenda = l => 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: `${l.nombre}: casamiento de ${NOMBRES}`, dates: `${utc(l.cuando)}/${utc(l.termina)}`, location: l.busqueda, details: l.nota });
-const enlaces = l => `<div class="fila"><a href="${esc(gmaps(l))}" target="_blank" rel="noopener">Cómo llegar</a><a href="${esc(waze(l))}" target="_blank" rel="noopener">Waze</a><a href="${esc(agenda(l))}" target="_blank" rel="noopener">Agendar</a></div>`;
+const enlaces = l => `<div class="fila"><button type="button" class="link" data-llegar="${LUG.indexOf(l)}">Cómo llegar</button><a href="${esc(agenda(l))}" target="_blank" rel="noopener">Agendar</a></div>`;
+/* Cómo llegar: en el celular se llama directo a la app, sin abrir otra página. Si se cancela, la invitación sigue ahí. */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), ANDROID = /Android/.test(navigator.userAgent);
+function llegar(i) {
+  const l = LUG[i], q = encodeURIComponent(l.busqueda), app = (n, u) => `<a class="grande" href="${esc(u)}" data-app>${n}</a>`, web = (n, u, k) => `<a class="${k}" href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`, W_ = `waze://?q=${q}&navigate=yes`;
+  $('#lTit').textContent = `Cómo llegar ${AL[i]}`; $('#lDir').innerHTML = `<b>${esc(l.lugar)}</b><br>${esc(l.direccion)}`;
+  $('#lApps').innerHTML = IOS ? app('Google Maps', `comgooglemaps://?q=${q}`) + app('Waze', W_) + app('Mapas de Apple', `maps://?q=${q}`) : ANDROID ? app('Google Maps', `geo:0,0?q=${q}`) + app('Waze', W_) : web('Google Maps', gmaps(l), 'grande') + web('Waze', waze(l), 'grande');
+  $('#lPlan').innerHTML = `¿No se abrió la app? ${web('Ver el mapa en el navegador', gmaps(l), 'link')}`; $('#lPlan').hidden = true;
+  $('#lCopiar').textContent = 'Copiar dirección'; $('#lCopiar').onclick = async () => { try { await navigator.clipboard.writeText(`${l.lugar}, ${l.direccion}`); $('#lCopiar').textContent = 'Dirección copiada'; } catch { $('#lCopiar').textContent = 'Copiala a mano'; } };
+  $('#llegar').showModal();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-llegar]'); if (b) llegar(+b.dataset.llegar); else if (e.target.closest('[data-app]')) setTimeout(() => $('#lPlan').hidden = false, 900); });
+$('#lVolver').onclick = () => $('#llegar').close(); $('#llegar').onclick = e => { if (e.target === e.currentTarget) e.currentTarget.close(); };
 function irA(k) { if (destino) return; $('#datos').close(); if (calma.matches) return entrar(k); destino = k; reloj0 = t; $('#escena').classList.add('tapado'); }
 function entrar(k) {
   cap = k; destino = null; parts = []; dedo = null; $('#ficha').hidden = $('#guia').hidden = true; $('#escena').classList.remove('tapado');
@@ -192,7 +204,7 @@ lienzo.addEventListener('pointerdown', e => { dedo = e.pointerId; try { lienzo.s
 lienzo.addEventListener('pointermove', e => { mira.x = e.clientX / W; mira.y = e.clientY / H; if (dedo === e.pointerId) ESC[cap].toca?.(e.clientX, e.clientY, true, e); else if (e.pointerType === 'mouse') ESC[cap].flota?.(e.clientX, e.clientY); });
 for (const v of ['pointerup', 'pointercancel']) window.addEventListener(v, () => { dedo = null; ESC[cap]?.suelta?.(); });
 $('#escena').addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea,a')) e.preventDefault(); });
-window.addEventListener('keydown', e => { if ($('#datos').open || e.target.closest('input,select,textarea')) return; teclas[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); if (e.repeat || e.target.closest('button,a')) return; if (e.key === ' ' || e.key === 'Enter' || (cap === 'mapa' && e.key.startsWith('Arrow'))) { e.preventDefault(); ESC[cap].accion?.(); } });
+window.addEventListener('keydown', e => { if ($('#datos').open || $('#llegar').open || e.target.closest('input,select,textarea')) return; teclas[e.key] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); if (e.repeat || e.target.closest('button,a')) return; if (e.key === ' ' || e.key === 'Enter' || (cap === 'mapa' && e.key.startsWith('Arrow'))) { e.preventDefault(); ESC[cap].accion?.(); } });
 window.addEventListener('keyup', e => teclas[e.key] = false); window.addEventListener('blur', () => { for (const k in teclas) teclas[k] = false; });
 
 /* ---------- Bucle ---------- */
